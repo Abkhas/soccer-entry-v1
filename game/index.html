@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberwick vs Tidehaven — The Storm Cup Final</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8ec9ee;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+  /* Scoreboard: top centre, big digits, never clipped. */
+  #scoreboard { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(8, 20, 38, 0.92); color: #fff; border-radius: 10px;
+    padding: 8px 18px 6px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+    min-width: 430px; }
+  .sb-team { display: inline-block; vertical-align: middle; font-weight: 800; font-size: 22px; letter-spacing: 0.5px; }
+  .sb-team.home .sb-name { color: #ff8a7a; }
+  .sb-team.away .sb-name { color: #5fd6cf; }
+  .sb-score { display: inline-block; font-size: 30px; font-weight: 900; margin: 0 8px; min-width: 30px; }
+  .sb-mid { display: inline-block; vertical-align: middle; margin: 0 10px; }
+  #clock { font-size: 26px; font-weight: 900; line-height: 1; }
+  #half { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #ffd21a; margin-top: 2px; }
+  .sb-cup { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #bcd6ea; margin-top: 4px; }
+
+  /* Stamina strip: left edge, labelled numbered bars with variation. */
+  #stamina-strip { position: absolute; left: 10px; top: 96px; width: 218px;
+    background: rgba(8, 20, 38, 0.82); border-radius: 8px; padding: 8px 10px; color: #fff; }
+  .st-title { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #ffd21a; margin-bottom: 6px; }
+  .st-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+  .st-name { font-size: 12px; font-weight: 700; width: 82px; white-space: nowrap; }
+  .st-name b { color: #ffd21a; }
+  .st-bar { flex: 1; height: 9px; background: rgba(255,255,255,0.22); border-radius: 5px; overflow: hidden; }
+  .st-fill { display: block; height: 100%; border-radius: 5px; }
+  .st-fill.fresh { background: #4ecb4e; } .st-fill.mid { background: #f5a623; } .st-fill.low { background: #e33f2f; }
+  .st-num { font-size: 12px; font-weight: 800; width: 46px; text-align: right; }
+
+  /* Controls line, bottom left. */
+  #controls { position: absolute; left: 10px; bottom: 10px; background: rgba(8, 20, 38, 0.85); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px; padding: 7px 12px; border-radius: 7px; }
+
+  /* Crowd meter, bottom right. */
+  #crowd-box { position: absolute; right: 10px; bottom: 10px; width: 210px;
+    background: rgba(8, 20, 38, 0.85); border-radius: 7px; padding: 7px 10px; color: #fff;
+    display: flex; align-items: center; gap: 8px; }
+  .crowd-label { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #ffd21a; }
+  #crowd-bar { flex: 1; height: 10px; background: rgba(255,255,255,0.22); border-radius: 5px; overflow: hidden; }
+  #crowd-fill { display: block; height: 100%; width: 25%; background: #ff5a3c; border-radius: 5px; }
+  #crowd-num { font-size: 14px; font-weight: 900; width: 30px; text-align: right; }
+
+  /* Pass / shot power meter, bottom centre. */
+  #power-box { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); width: 320px;
+    background: rgba(8, 20, 38, 0.88); border-radius: 7px; padding: 7px 12px; color: #fff;
+    display: none; align-items: center; gap: 8px; }
+  #power-label { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #ffd21a; width: 92px; }
+  #power-bar { flex: 1; height: 12px; background: rgba(255,255,255,0.22); border-radius: 6px; overflow: hidden; }
+  #power-fill { display: block; height: 100%; width: 0%; background: #7fd07f; }
+  #power-num { font-size: 13px; font-weight: 900; width: 42px; text-align: right; }
+
+  /* PRESSING tag follows the pressing defender. */
+  #press-tag { position: absolute; display: none; background: #e33f2f; color: #fff;
+    font-size: 12px; font-weight: 900; letter-spacing: 1px; padding: 3px 9px; border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.4); }
+
+  /* Goal / full-time banner, centre. */
+  #banner { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); display: none;
+    text-align: center; background: rgba(8, 20, 38, 0.9); border-radius: 14px; padding: 18px 42px;
+    color: #fff; box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+  .banner-big { font-size: 64px; font-weight: 900; letter-spacing: 4px; color: #ffd21a; line-height: 1; }
+  .banner-sub { font-size: 24px; font-weight: 800; margin-top: 8px; }
+  .banner-scorers { font-size: 16px; font-weight: 700; color: #bcd6ea; margin-top: 6px; }
+
+  /* Proof panel (shot 3): full-screen, big numbers. */
+  #proof { position: absolute; inset: 0; display: none; background: rgba(6, 16, 30, 0.94); color: #fff; }
+  .proof-inner { max-width: 980px; margin: 26px auto; padding: 0 20px; }
+  .proof-head { font-size: 22px; font-weight: 900; letter-spacing: 1px; text-align: center; color: #ffd21a; }
+  .proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .proof-stat { background: rgba(255,255,255,0.09); border-radius: 10px; padding: 12px; text-align: center; }
+  .proof-num { font-size: 44px; font-weight: 900; line-height: 1; }
+  .proof-cap { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #bcd6ea; margin-top: 6px; }
+  .proof-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+  .proof-col { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 14px; }
+  .proof-sub { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #ffd21a; margin-bottom: 8px; }
+  .minipitch { position: relative; height: 150px; background: #2f9e44; border: 2px solid #fff; border-radius: 4px; overflow: hidden; }
+  .minipitch::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #fff; }
+  .minipitch::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px;
+    border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
+  .dot-shot, .dot-goal { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .dot-shot { background: #fff; border: 2px solid #222; }
+  .dot-goal { background: #ffd21a; border: 2px solid #e33f2f; width: 15px; height: 15px; }
+  .proof-note { font-size: 12px; font-weight: 700; color: #bcd6ea; margin-top: 8px; }
+  .fork-row { display: flex; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 6px; font-weight: 700; }
+  .fork-row.chosen { background: rgba(255, 210, 26, 0.22); outline: 2px solid #ffd21a; }
+  .fork-key { font-size: 18px; font-weight: 900; width: 64px; }
+  .fork-label { font-size: 14px; flex: 1; }
+  .fork-mark { font-size: 12px; color: #ffd21a; font-weight: 900; }
+  .sub-row { display: flex; justify-content: space-between; padding: 5px 8px; font-size: 14px; font-weight: 700; }
+  .proof-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #bcd6ea; text-align: center; }
+
+  /* Halftime formation panel. */
+  #formation-panel { position: absolute; inset: 0; display: none; background: rgba(6, 16, 30, 0.72); pointer-events: auto; }
+  .fmt-inner { max-width: 640px; margin: 120px auto; background: rgba(8, 20, 38, 0.96); border-radius: 14px;
+    padding: 22px 26px; color: #fff; text-align: center; }
+  .fmt-head { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+  .fmt-sub { font-size: 14px; color: #bcd6ea; margin-top: 6px; }
+  .fmt-row { display: flex; gap: 10px; margin-top: 16px; }
+  .fmt-btn { flex: 1; background: rgba(255,255,255,0.1); color: #fff; border: 2px solid transparent;
+    border-radius: 10px; padding: 12px 8px; font-size: 16px; font-weight: 900; cursor: pointer; }
+  .fmt-btn span { display: block; font-size: 12px; font-weight: 600; color: #bcd6ea; margin-top: 4px; }
+  .fmt-btn.chosen { border-color: #ffd21a; background: rgba(255, 210, 26, 0.2); }
+  .fmt-go { margin-top: 16px; background: #ffd21a; color: #08203a; border: none; border-radius: 10px;
+    padding: 12px 28px; font-size: 18px; font-weight: 900; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Emberwick vs Tidehaven, the Storm Cup Final: a 3D soccer match"></canvas>
+<div id="hud"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
