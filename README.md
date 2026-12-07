@@ -1,6 +1,10 @@
 # Emberwick vs Tidehaven — The Storm Cup Final
 
-A 3D soccer game for the make.fun best-soccer-game-20261207-1600 bounty.
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Abkhas/soccer-entry-v1/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Abkhas/soccer-entry-v1/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+A 3D soccer game for the [make.fun best-soccer-game-20261207-1600 bounty](https://make.fun/bounty/best-soccer-game-20261207-1600).
 Bright daytime cup final at Harbour Light Stadium: Emberwick (ember-red)
 vs Tidehaven (deep-teal), 11v11, two 45-minute halves, full time at 90:00.
 
